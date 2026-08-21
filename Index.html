@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Komunitas King Kab. Wonosobo (K3W)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        king: {
+                            gold: '#fbbf24', dark: '#18181b', gray: '#27272a', light: '#f4f4f5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #18181b; }
+        ::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,0.1); }
+        #loader { transition: opacity 0.3s; }
+        .admin-only { display: none; }
+    </style>
+</head>
+<body class="bg-king-light text-zinc-800 font-sans h-screen flex overflow-hidden selection:bg-king-gold selection:text-black">
+
+    <!-- VIEW: LOGIN (Dengan Gradasi Batik Jawa Premium) -->
+    <!-- Ganti tulisan LINK_GAMBAR_BATIK_ANDA_DISINI.jpg dengan link gambar Anda -->
+    <div id="view-login" class="flex flex-col items-center justify-center w-full h-full absolute inset-0 z-[200]" 
+         style="background-color: #18181b; background-image: linear-gradient(135deg, rgba(24,24,27,0.95) 0%, rgba(60, 45, 10, 0.85) 100%), url('https://i.postimg.cc/MKqM9B9z/8e1c581c3117eab55d4d7517d7dd8640.jpg'); background-size: cover; background-position: center; background-attachment: fixed;">
+        
+        <div class="bg-king-gray p-8 rounded-3xl shadow-2xl max-w-sm w-full mx-4 border border-gray-600 border-opacity-50 text-center relative z-10 backdrop-blur-md bg-opacity-80">
+            
+            <h2 class="text-3xl font-black text-king-gold uppercase tracking-wider mb-1">LOGIN K3W</h2>
+            <p class="text-xs text-gray-300 mb-8 uppercase tracking-widest font-bold">Bersama Bersatu Bersaudara</p>
+            
+            <form id="form-login" class="space-y-4">
+                <div><input type="text" id="login-username" required placeholder="Username" class="w-full bg-king-dark text-white border border-gray-500 rounded-xl p-3 focus:ring-king-gold focus:border-king-gold text-center font-medium placeholder-gray-400 transition-all outline-none"></div>
+                <div><input type="password" id="login-password" required placeholder="Password" class="w-full bg-king-dark text-white border border-gray-500 rounded-xl p-3 focus:ring-king-gold focus:border-king-gold text-center font-medium placeholder-gray-400 transition-all outline-none"></div>
+                <button type="submit" class="w-full text-king-dark bg-king-gold hover:bg-yellow-500 font-black rounded-xl text-md px-5 py-3 text-center transition-all shadow-[0_0_15px_rgba(251,191,36,0.4)] mt-4 tracking-wide">MASUK APLIKASI</button>
+            </form>
+        </div>
+        
+        <div class="absolute bottom-5 text-gray-400 text-xs text-center w-full font-medium drop-shadow-md">
+            &copy; 2026 Komunitas King Kabupaten Wonosobo
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="app-wrapper" class="hidden h-full w-full flex">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-king-dark text-white flex flex-col transition-all duration-300 absolute md:relative z-20 h-full transform -translate-x-full md:translate-x-0" id="sidebar">
+            <div class="p-6 border-b border-king-gray flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-king-gold uppercase tracking-wider">K3W</h1>
+                    <p class="text-xs text-gray-400">Wonosobo King Community</p>
+                </div>
+                <button id="close-sidebar" class="md:hidden text-gray-400 hover:text-white focus:outline-none"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto hide-scroll">
+                <button onclick="navigate('dashboard')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg bg-king-gold text-king-dark font-semibold transition-colors"><i class="fas fa-tachometer-alt w-5 text-center"></i> <span>Dashboard</span></button>
+                <button onclick="navigate('kas')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-king-gray hover:text-white transition-colors"><i class="fas fa-wallet w-5 text-center"></i> <span>Uang Kas</span></button>
+                <button onclick="navigate('anggota')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-king-gray hover:text-white transition-colors"><i class="fas fa-id-card w-5 text-center"></i> <span>Data Anggota</span></button>
+                <button onclick="navigate('absensi')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-king-gray hover:text-white transition-colors"><i class="fas fa-users w-5 text-center"></i> <span>Absensi</span></button>
+                <button onclick="navigate('informasi')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-king-gray hover:text-white transition-colors"><i class="fas fa-bullhorn w-5 text-center"></i> <span>Informasi</span></button>
+                <button onclick="navigate('darurat')" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-red-400 hover:bg-king-gray hover:text-red-300 transition-colors"><i class="fas fa-truck-medical w-5 text-center"></i> <span>Kontak Darurat</span></button>
+            </nav>
+            <div class="p-4 border-t border-king-gray text-center text-xs text-gray-500">
+                <button onclick="logout()" class="w-full text-gray-400 hover:text-white font-bold mb-2 transition-colors"><i class="fas fa-sign-out-alt mr-1"></i> LOGOUT</button>
+                Solidaritas Tanpa Batas<br>13 Club Bersatu
+            </div>
+        </aside>
+
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-10 hidden md:hidden"></div>
+
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+            <header class="bg-white shadow-sm py-4 px-6 flex justify-between items-center z-10">
+                <div class="flex items-center">
+                    <button id="open-sidebar" class="md:hidden mr-4 text-king-dark hover:text-king-gold focus:outline-none"><i class="fas fa-bars text-2xl"></i></button>
+                    <h2 id="page-title" class="text-xl font-bold text-king-dark">Dashboard Overview</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="refreshData(true)" id="btn-refresh" class="text-gray-400 hover:text-king-gold transition-colors focus:outline-none mr-2" title="Segarkan Data"><i class="fas fa-sync-alt text-lg"></i></button>
+                    <div class="hidden sm:block text-sm text-gray-500 font-medium"><span id="user-role-display" class="px-3 py-1 rounded-full text-xs font-black mr-2 uppercase shadow-sm tracking-wide">ROLE</span><span id="current-date"></span></div>
+                    <div class="w-10 h-10 rounded-full bg-king-dark text-king-gold flex items-center justify-center font-bold shadow-md"><i class="fas fa-crown"></i></div>
+                </div>
+            </header>
+
+            <div id="content-area" class="flex-1 overflow-y-auto p-4 md:p-6 pb-20">
+                
+                <!-- VIEW: DASHBOARD -->
+                <div id="view-dashboard" class="view-section">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="glass-panel rounded-2xl p-6 shadow-lg border-l-4 border-emerald-500 flex items-center">
+                            <div class="rounded-full bg-emerald-100 p-4 mr-4"><i class="fas fa-money-bill-wave text-2xl text-emerald-600"></i></div>
+                            <div><p class="text-sm text-gray-500 font-semibold mb-1">Saldo Kas K3W</p><h3 class="text-2xl font-bold text-gray-800" id="dash-saldo">Rp 0</h3></div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-6 shadow-lg border-l-4 border-king-gold flex items-center">
+                            <div class="rounded-full bg-yellow-100 p-4 mr-4"><i class="fas fa-motorcycle text-2xl text-king-gold"></i></div>
+                            <div><p class="text-sm text-gray-500 font-semibold mb-1">Total Club Anggota</p><h3 class="text-2xl font-bold text-gray-800">13 <span class="text-sm font-normal text-gray-500">Club</span></h3></div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-6 shadow-lg border-l-4 border-blue-500 flex items-center">
+                            <div class="rounded-full bg-blue-100 p-4 mr-4"><i class="fas fa-calendar-check text-2xl text-blue-600"></i></div>
+                            <div><p class="text-sm text-gray-500 font-semibold mb-1">Total Kegiatan/Kopdar</p><h3 class="text-2xl font-bold text-gray-800" id="dash-kegiatan">0</h3></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-panel rounded-2xl shadow-md p-6">
+                            <div class="flex justify-between items-center mb-4 border-b pb-2"><h3 class="text-lg font-bold text-king-dark"><i class="fas fa-bell text-king-gold mr-2"></i>Informasi Terbaru</h3><button onclick="navigate('informasi')" class="text-sm text-blue-600 hover:underline">Lihat Semua</button></div>
+                            <div id="dash-info-list" class="space-y-4"><p class="text-gray-500 text-sm italic">Memuat informasi...</p></div>
+                        </div>
+                        <div class="glass-panel rounded-2xl shadow-md p-6">
+                            <div class="flex justify-between items-center mb-4 border-b pb-2"><h3 class="text-lg font-bold text-king-dark"><i class="fas fa-history text-king-gold mr-2"></i>Transaksi Kas Terakhir</h3><button onclick="navigate('kas')" class="text-sm text-blue-600 hover:underline">Detail Kas</button></div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm text-left"><thead class="text-xs text-gray-500 uppercase bg-gray-50 rounded-t-lg"><tr><th class="px-4 py-2">Tanggal</th><th class="px-4 py-2">Keterangan</th><th class="px-4 py-2 text-right">Nominal</th></tr></thead><tbody id="dash-kas-list"><tr><td colspan="3" class="text-center py-4 text-gray-500 italic">Memuat data...</td></tr></tbody></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: KAS -->
+                <div id="view-kas" class="view-section hidden">
+                    <div class="bg-gradient-to-r from-king-dark to-gray-800 rounded-2xl p-6 shadow-xl text-white mb-6 flex flex-col md:flex-row justify-between items-center">
+                        <div><p class="text-gray-300 font-medium mb-1">Total Saldo Kas Saat Ini</p><h2 class="text-3xl md:text-4xl font-bold text-king-gold" id="kas-total-display">Rp 0</h2></div>
+                        <div class="mt-4 md:mt-0 flex space-x-3 admin-only">
+                            <button onclick="openModal('modal-kas', 'pemasukan')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg font-semibold shadow transition-colors flex items-center"><i class="fas fa-plus-circle mr-2"></i> Pemasukan</button>
+                            <button onclick="openModal('modal-kas', 'pengeluaran')" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold shadow transition-colors flex items-center"><i class="fas fa-minus-circle mr-2"></i> Pengeluaran</button>
+                        </div>
+                    </div>
+                    <div class="glass-panel rounded-2xl shadow-md overflow-hidden">
+                        <div class="p-5 border-b border-gray-200 bg-gray-50"><h3 class="font-bold text-lg text-king-dark">Riwayat Transaksi</h3></div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left"><thead class="text-xs text-gray-700 uppercase bg-gray-100"><tr><th class="px-6 py-4">Tanggal</th><th class="px-6 py-4">Jenis</th><th class="px-6 py-4">Keterangan</th><th class="px-6 py-4 text-right">Nominal</th><th class="px-6 py-4 text-center admin-only">Aksi</th></tr></thead><tbody id="table-kas-body" class="divide-y divide-gray-200"></tbody></table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: ABSENSI -->
+                <div id="view-absensi" class="view-section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <p class="text-gray-600">Catat kehadiran 13 Club K3W untuk setiap kegiatan (Kopdar/Acara).</p>
+                        <button onclick="openModal('modal-absensi')" class="admin-only bg-king-gold hover:bg-yellow-500 text-king-dark px-4 py-2 rounded-lg font-bold shadow transition-colors flex items-center"><i class="fas fa-clipboard-check mr-2"></i> Buat Absensi Baru</button>
+                    </div>
+                    <div class="space-y-6" id="list-absensi"><div class="text-center py-10 text-gray-500 italic">Memuat data absensi...</div></div>
+                </div>
+
+                <!-- VIEW: ANGGOTA -->
+                <div id="view-anggota" class="view-section hidden">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                        <p class="text-gray-600">Manajemen data 13 Club K3W.</p>
+                        <button onclick="openModal('modal-anggota')" class="admin-only bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-bold shadow transition-colors flex items-center shrink-0"><i class="fas fa-plus-circle mr-2"></i> Tambah Data Club</button>
+                    </div>
+                    <div class="glass-panel rounded-2xl shadow-md overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left"><thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b border-gray-200"><tr><th class="px-6 py-4">Nama Club</th><th class="px-6 py-4">Asal Club</th><th class="px-6 py-4">Ketua</th><th class="px-6 py-4">No HP / WA</th><th class="px-6 py-4 text-center admin-only">Aksi</th></tr></thead><tbody id="table-anggota-body" class="divide-y divide-gray-200"></tbody></table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: INFORMASI -->
+                <div id="view-informasi" class="view-section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <p class="text-gray-600">Papan pengumuman resmi untuk seluruh anggota K3W.</p>
+                        <button onclick="openModal('modal-info')" class="admin-only bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold shadow transition-colors flex items-center"><i class="fas fa-pen mr-2"></i> Tulis Pengumuman</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="list-informasi"><div class="col-span-full text-center py-10 text-gray-500 italic">Memuat informasi...</div></div>
+                </div>
+
+                <!-- VIEW: DARURAT (SOS) -->
+                <div id="view-darurat" class="view-section hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <p class="text-gray-600">Daftar kontak penting K3W untuk bantuan darurat (Trouble / Laka).</p>
+                        <button onclick="openModal('modal-darurat')" class="admin-only bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold shadow transition-colors flex items-center shrink-0"><i class="fas fa-plus-circle mr-2"></i> Tambah Kontak</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="list-darurat"><div class="col-span-full text-center py-10 text-gray-500 italic">Memuat kontak darurat...</div></div>
+                </div>
+
+            </div>
+        </main>
+    </div> <!-- END OF APP WRAPPER -->
+
+    <!-- MODALS -->
+    <!-- Modal Kas -->
+    <div id="modal-kas" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-king-dark p-4 flex justify-between items-center"><h3 class="text-lg font-bold text-king-gold" id="modal-kas-title">Tambah Transaksi</h3><button onclick="closeModal('modal-kas')" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button></div>
+            <form id="form-kas" class="p-6 space-y-4">
+                <input type="hidden" id="kas-type" value="pemasukan">
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">Tanggal</label><input type="date" id="kas-date" required class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></div>
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">Keterangan</label><input type="text" id="kas-desc" required placeholder="Contoh: Iuran Wajib, Beli Spanduk..." class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></div>
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">Nominal (Rp)</label><input type="number" id="kas-amount" required min="1" placeholder="50000" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></div>
+                <button type="submit" class="w-full text-white bg-king-dark hover:bg-black font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors">Simpan Transaksi</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Info -->
+    <div id="modal-info" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-king-dark p-4 flex justify-between items-center"><h3 class="text-lg font-bold text-king-gold">Tulis Pengumuman</h3><button onclick="closeModal('modal-info')" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button></div>
+            <form id="form-info" class="p-6 space-y-4">
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">Judul Pengumuman</label><input type="text" id="info-title" required class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></div>
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">Isi Pengumuman</label><textarea id="info-content" rows="4" required class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></textarea></div>
+                <button type="submit" class="w-full text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors">Publikasikan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Absensi -->
+    <div id="modal-absensi" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-king-dark p-4 flex justify-between items-center sticky top-0 z-10"><h3 class="text-lg font-bold text-king-gold">Form Absensi Kegiatan</h3><button onclick="closeModal('modal-absensi')" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button></div>
+            <form id="form-absensi" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div><label class="block mb-1 text-sm font-medium text-gray-700">Tanggal Kegiatan</label><input type="date" id="abs-date" required class="w-full border border-gray-300 rounded-lg p-2.5 bg-gray-50"></div>
+                    <div><label class="block mb-1 text-sm font-medium text-gray-700">Nama Acara / Kopdar</label><input type="text" id="abs-event" required placeholder="Kopdar Rutin Bulanan" class="w-full border border-gray-300 rounded-lg p-2.5 bg-gray-50"></div>
+                </div>
+                <div class="mb-4 bg-yellow-50 p-3 rounded-lg border border-yellow-200 text-sm text-yellow-800"><i class="fas fa-info-circle mr-1"></i> Masukkan <b>jumlah anggota</b> yang hadir. (Isi 0 jika tidak hadir).</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto p-1" id="absensi-clubs-container"></div>
+                <div class="mt-8 pt-4 border-t"><button type="submit" class="w-full text-king-dark bg-king-gold hover:bg-yellow-500 font-bold rounded-lg text-md px-5 py-3 text-center transition-colors shadow-lg">Simpan Data Absensi</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Anggota -->
+    <div id="modal-anggota" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-king-dark p-4 flex justify-between items-center sticky top-0 z-10"><h3 class="text-lg font-bold text-king-gold">Form Data Club</h3><button onclick="closeModal('modal-anggota')" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button></div>
+            <form id="form-anggota" class="p-6 space-y-4">
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">Nama Club</label><select id="anggota-nama-club" required class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></select></div>
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">Asal Club / Daerah</label><input type="text" id="anggota-asal-club" required placeholder="Contoh: Garung, Kertek" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block mb-1 text-sm font-medium text-gray-700">Nama Ketua</label><input type="text" id="anggota-ketua" required placeholder="Nama Ketua" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></div>
+                    <div><label class="block mb-1 text-sm font-medium text-gray-700">No HP / WA</label><input type="number" id="anggota-nohp" required placeholder="08..." class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-king-gold focus:border-king-gold"></div>
+                </div>
+                <button type="submit" class="w-full text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors mt-4">Simpan Data Club</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Darurat Baru -->
+    <div id="modal-darurat" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-300 border-2 border-red-500">
+            <div class="bg-red-600 p-4 flex justify-between items-center"><h3 class="text-lg font-bold text-white"><i class="fas fa-truck-medical mr-2"></i>Tambah Kontak Darurat</h3><button onclick="closeModal('modal-darurat')" class="text-white hover:text-gray-200"><i class="fas fa-times"></i></button></div>
+            <form id="form-darurat" class="p-6 space-y-4">
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">Nama Kontak / Instansi</label><input type="text" id="darurat-nama" required placeholder="Cth: Bro Budi (Mekanik Ahli)" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-red-500 focus:border-red-500"></div>
+                <div>
+                    <label class="block mb-1 text-sm font-medium text-gray-700">Kategori</label>
+                    <select id="darurat-kategori" required class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-red-500 focus:border-red-500">
+                        <option value="Mekanik">Mekanik / Bengkel</option>
+                        <option value="Humas K3W">Humas K3W / Bantuan Laka</option>
+                        <option value="Ambulans / RS">Ambulans / Rumah Sakit</option>
+                        <option value="Kepolisian">Kepolisian</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                <div><label class="block mb-1 text-sm font-medium text-gray-700">No Telepon / WhatsApp</label><input type="number" id="darurat-nohp" required placeholder="08..." class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-red-500 focus:border-red-500"></div>
+                <button type="submit" class="w-full text-white bg-red-600 hover:bg-red-700 font-bold rounded-lg text-md px-5 py-3 text-center transition-colors mt-4 shadow-lg">Simpan Kontak SOS</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Global Message Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 z-50 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-2xl flex items-center pointer-events-none"><i id="toast-icon" class="fas mr-3"></i><span id="toast-message" class="font-medium">Message</span></div>
+
+    <!-- Loading Overlay -->
+    <div id="loader" class="fixed inset-0 bg-king-dark z-[100] flex flex-col items-center justify-center text-king-gold"><i class="fas fa-circle-notch fa-spin text-5xl mb-4"></i><h2 class="text-xl font-bold tracking-widest">MEMUAT K3W...</h2></div>
+
+    <script>
+        let kasData = [], infoData = [], absensiData = [], anggotaData = [], daruratData = [];
+        let userRole = '';
+        
+        const klubList = ["PERXING", "WKR", "KWD", "SAKA", "NGK", "DKC", "WORXKING", "MOKERS", "WOKERS", "RJKC", "GAWOK", "RKJT", "BORENG"];
+
+        const formatRupiah = (number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        const formatDate = (dateStr) => dateStr ? new Date(dateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        document.getElementById('current-date').textContent = formatDate(new Date().toISOString());
+
+        window.showToast = (message, type = 'success') => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').className = 'fas mr-3 ' + (type === 'success' ? 'fa-check-circle text-emerald-400' : (type === 'info' ? 'fa-info-circle text-blue-400' : 'fa-exclamation-triangle text-red-400'));
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        };
+
+        window.logout = () => { if(confirm('Apakah Anda yakin ingin keluar?')) window.location.reload(); };
+
+        window.navigate = (viewId) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            const titles = { 'dashboard': 'Dashboard Overview', 'kas': 'Manajemen Uang Kas', 'absensi': 'Rekap Absensi 13 Club', 'informasi': 'Papan Informasi', 'anggota': 'Data Anggota K3W', 'darurat': 'Kontak Darurat / SOS' };
+            document.getElementById('page-title').textContent = titles[viewId];
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.innerHTML.includes(titles[viewId].split(' ')[0]) || (viewId==='kas' && btn.innerHTML.includes('Uang')) || (viewId==='darurat' && btn.innerHTML.includes('Darurat'))) {
+                    btn.className = viewId === 'darurat' ? "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg bg-red-600 text-white font-semibold transition-colors shadow-lg" : "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg bg-king-gold text-king-dark font-semibold transition-colors";
+                } else {
+                    btn.className = btn.innerHTML.includes('Darurat') ? "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-red-400 hover:bg-king-gray hover:text-red-300 transition-colors" : "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-king-gray hover:text-white transition-colors";
+                }
+            });
+            if(window.innerWidth < 768) { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('sidebar-overlay').classList.add('hidden'); }
+        };
+
+        window.openModal = (modalId, extraData = null) => {
+            if(userRole !== 'admin') return; 
+            if(modalId === 'modal-kas' && extraData) {
+                document.getElementById('kas-type').value = extraData;
+                document.getElementById('modal-kas-title').textContent = extraData === 'pemasukan' ? 'Catat Pemasukan' : 'Catat Pengeluaran';
+                document.getElementById('modal-kas-title').className = extraData === 'pemasukan' ? 'text-lg font-bold text-emerald-400' : 'text-lg font-bold text-red-400';
+                document.getElementById('kas-date').valueAsDate = new Date();
+            } else if (modalId === 'modal-absensi') { document.getElementById('abs-date').valueAsDate = new Date(); renderAbsensiCheckboxes();
+            } else if (modalId === 'modal-anggota') {
+                const clubSelect = document.getElementById('anggota-nama-club');
+                if(clubSelect.options.length === 0) clubSelect.innerHTML = '<option value="">Pilih Nama Club...</option>' + klubList.map(club => `<option value="${club}">${club}</option>`).join('');
+            }
+            const modal = document.getElementById(modalId); modal.classList.remove('hidden'); setTimeout(() => modal.firstElementChild.classList.remove('scale-95'), 10);
+        };
+
+        window.closeModal = (modalId) => {
+            const modal = document.getElementById(modalId); modal.firstElementChild.classList.add('scale-95'); setTimeout(() => modal.classList.add('hidden'), 300);
+            document.getElementById(`form-${modalId.split('-')[1]}`).reset();
+        };
+
+        const closeSidebar = () => { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('sidebar-overlay').classList.add('hidden'); };
+        document.getElementById('open-sidebar').onclick = () => { document.getElementById('sidebar').classList.remove('-translate-x-full'); document.getElementById('sidebar-overlay').classList.remove('hidden'); };
+        document.getElementById('close-sidebar').onclick = closeSidebar; document.getElementById('sidebar-overlay').onclick = closeSidebar;
+
+        const applyRoleUI = () => {
+            const roleBadge = document.getElementById('user-role-display');
+            if (userRole === 'admin') {
+                roleBadge.textContent = 'MODE ADMIN'; roleBadge.className = 'px-3 py-1 rounded-full text-xs font-black mr-2 uppercase shadow-sm tracking-wide bg-red-500 text-white animate-pulse';
+                document.querySelectorAll('.admin-only').forEach(el => { el.style.display = (el.tagName === 'TH' || el.tagName === 'TD') ? 'table-cell' : 'flex'; });
+            } else {
+                roleBadge.textContent = 'MODE ANGGOTA (LIHAT)'; roleBadge.className = 'px-3 py-1 rounded-full text-xs font-black mr-2 uppercase shadow-sm tracking-wide bg-emerald-500 text-white';
+            }
+            renderKasData(); renderInfoData(); renderAbsensiData(); renderAnggotaData(); renderDaruratData();
+        };
+
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('login-username').value; const pass = document.getElementById('login-password').value;
+            if ((user === 'admin' && pass === 'admin123') || (user === 'anggota' && pass === 'k3w123')) {
+                userRole = user;
+                document.getElementById('view-login').classList.add('hidden'); document.getElementById('view-login').classList.remove('flex');
+                document.getElementById('app-wrapper').classList.remove('hidden');
+                showToast(user === 'admin' ? 'Login Admin Berhasil!' : 'Masuk sebagai Anggota.', 'success');
+                applyRoleUI(); initApp(); 
+            } else { showToast('Username atau Password salah!', 'error'); document.getElementById('login-password').value = ''; }
+        });
+
+        window.deleteData = (colName, docId) => {
+            if(userRole !== 'admin') return; 
+            if(!confirm('Apakah Anda yakin ingin menghapus data ini? Aksi ini tidak dapat dibatalkan.')) return;
+            showToast('Menghapus data...', 'info');
+            if (colName === 'kas') google.script.run.withSuccessHandler(updateKas).withFailureHandler(err => showToast('Error: ' + err.message, 'error')).deleteKas(docId);
+            else if (colName === 'informasi') google.script.run.withSuccessHandler(updateInfo).withFailureHandler(err => showToast('Error: ' + err.message, 'error')).deleteInformasi(docId);
+            else if (colName === 'absensi') google.script.run.withSuccessHandler(updateAbsensi).withFailureHandler(err => showToast('Error: ' + err.message, 'error')).deleteAbsensi(docId);
+            else if (colName === 'anggota') google.script.run.withSuccessHandler(updateAnggota).withFailureHandler(err => showToast('Error: ' + err.message, 'error')).deleteAnggota(docId);
+            else if (colName === 'darurat') google.script.run.withSuccessHandler(updateDarurat).withFailureHandler(err => showToast('Error: ' + err.message, 'error')).deleteDarurat(docId);
+        };
+
+        document.getElementById('form-kas').addEventListener('submit', (e) => {
+            e.preventDefault(); const type = document.getElementById('kas-type').value;
+            const data = { date: document.getElementById('kas-date').value, description: document.getElementById('kas-desc').value, amount: Number(document.getElementById('kas-amount').value), type: type };
+            showToast('Menyimpan data...', 'info'); google.script.run.withSuccessHandler((res) => { updateKas(res); closeModal('modal-kas'); showToast(`Data berhasil disimpan`); }).withFailureHandler((err) => { showToast('Error: ' + err.message, 'error'); }).addKas(data);
+        });
+
+        document.getElementById('form-info').addEventListener('submit', (e) => {
+            e.preventDefault(); const data = { title: document.getElementById('info-title').value, content: document.getElementById('info-content').value, date: new Date().toISOString() };
+            showToast('Menyimpan...', 'info'); google.script.run.withSuccessHandler((res) => { updateInfo(res); closeModal('modal-info'); showToast('Berhasil dipublikasi'); }).withFailureHandler((err) => { showToast('Error: ' + err.message, 'error'); }).addInformasi(data);
+        });
+
+        document.getElementById('form-anggota').addEventListener('submit', (e) => {
+            e.preventDefault(); const data = { namaClub: document.getElementById('anggota-nama-club').value, asalClub: document.getElementById('anggota-asal-club').value, ketua: document.getElementById('anggota-ketua').value, nohp: document.getElementById('anggota-nohp').value };
+            showToast('Menyimpan...', 'info'); google.script.run.withSuccessHandler((res) => { updateAnggota(res); closeModal('modal-anggota'); showToast('Berhasil disimpan'); }).withFailureHandler((err) => { showToast('Error: ' + err.message, 'error'); }).addAnggota(data);
+        });
+
+        document.getElementById('form-darurat').addEventListener('submit', (e) => {
+            e.preventDefault(); const data = { nama: document.getElementById('darurat-nama').value, kategori: document.getElementById('darurat-kategori').value, nohp: document.getElementById('darurat-nohp').value };
+            showToast('Menyimpan Kontak SOS...', 'info'); google.script.run.withSuccessHandler((res) => { updateDarurat(res); closeModal('modal-darurat'); showToast('Kontak SOS disimpan'); }).withFailureHandler((err) => { showToast('Error: ' + err.message, 'error'); }).addDarurat(data);
+        });
+
+        const renderAbsensiCheckboxes = () => {
+            const container = document.getElementById('absensi-clubs-container'); container.innerHTML = '';
+            klubList.forEach((club, index) => { container.innerHTML += `<div class="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"><span class="text-sm font-semibold text-gray-700">${club}</span><div class="flex items-center w-28 shrink-0"><input type="number" id="attend-${index}" data-club="${club}" min="0" value="0" class="w-full border border-gray-300 rounded-lg p-1.5 text-center focus:ring-king-gold focus:border-king-gold"><span class="ml-2 text-xs text-gray-500 font-medium">Org</span></div></div>`; });
+        };
+
+        document.getElementById('form-absensi').addEventListener('submit', (e) => {
+            e.preventDefault(); const detailHadir = []; let totalKlubHadir = 0;
+            klubList.forEach((club, index) => { const jumlah = parseInt(document.getElementById(`attend-${index}`).value) || 0; detailHadir.push({ club: club, jumlah: jumlah }); if (jumlah > 0) totalKlubHadir++; });
+            const data = { date: document.getElementById('abs-date').value, eventName: document.getElementById('abs-event').value, hadir: detailHadir, totalHadir: totalKlubHadir };
+            showToast('Menyimpan...', 'info'); google.script.run.withSuccessHandler((res) => { updateAbsensi(res); closeModal('modal-absensi'); showToast('Berhasil disimpan'); }).withFailureHandler((err) => { showToast('Error: ' + err.message, 'error'); }).addAbsensi(data);
+        });
+
+        // RENDERING UI
+        const renderKasData = () => {
+            const tbody = document.getElementById('table-kas-body'); const dashTbody = document.getElementById('dash-kas-list'); let total = 0;
+            const sorted = [...kasData].sort((a,b) => new Date(b.date) - new Date(a.date)); const colSpan = userRole === 'admin' ? 5 : 4;
+            tbody.innerHTML = ''; dashTbody.innerHTML = '';
+            if(sorted.length === 0) { tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-6 text-gray-500">Belum ada transaksi</td></tr>`; dashTbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-gray-500">Kosong</td></tr>`; }
+            sorted.forEach((item, index) => {
+                if(item.type === 'pemasukan') total += item.amount; else total -= item.amount;
+                tbody.insertAdjacentHTML('beforeend', `<tr class="hover:bg-gray-50"><td class="px-6 py-4 whitespace-nowrap">${formatDate(item.date)}</td><td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 text-xs font-semibold rounded-full ${item.type === 'pemasukan' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">${item.type.toUpperCase()}</span></td><td class="px-6 py-4">${item.description}</td><td class="px-6 py-4 text-right font-medium ${item.type === 'pemasukan' ? 'text-emerald-600' : 'text-red-600'}">${item.type === 'pemasukan' ? '+' : '-'}${formatRupiah(item.amount)}</td>${userRole === 'admin' ? `<td class="px-6 py-4 text-center admin-only" style="display:table-cell;"><button onclick="deleteData('kas', '${item.id}')" class="text-red-500 hover:text-red-700 p-2"><i class="fas fa-trash"></i></button></td>` : ''}</tr>`);
+                if(index < 3) dashTbody.insertAdjacentHTML('beforeend', `<tr class="border-b"><td class="px-4 py-3">${formatDate(item.date)}</td><td class="px-4 py-3 truncate max-w-[150px]">${item.description}</td><td class="px-4 py-3 text-right font-medium ${item.type === 'pemasukan' ? 'text-emerald-600' : 'text-red-600'}">${item.type === 'pemasukan' ? '+' : '-'}${formatRupiah(item.amount)}</td></tr>`);
+            });
+            document.getElementById('kas-total-display').textContent = formatRupiah(total); document.getElementById('dash-saldo').textContent = formatRupiah(total);
+        };
+
+        const renderInfoData = () => {
+            const container = document.getElementById('list-informasi'); const dashContainer = document.getElementById('dash-info-list');
+            const sorted = [...infoData].sort((a,b) => new Date(b.date) - new Date(a.date)); container.innerHTML = ''; dashContainer.innerHTML = '';
+            if(sorted.length === 0) { container.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500 bg-white rounded-lg shadow-sm border border-gray-100">Belum ada pengumuman</div>`; dashContainer.innerHTML = `<p class="text-gray-500 text-sm italic">Belum ada informasi terbaru.</p>`; }
+            sorted.forEach((item, index) => {
+                container.insertAdjacentHTML('beforeend', `<div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 relative overflow-hidden group hover:shadow-md transition-shadow"><div class="absolute top-0 right-0 w-16 h-16 bg-blue-50 rounded-bl-full -z-10 transition-transform group-hover:scale-125"></div><div class="flex justify-between items-start mb-3"><h4 class="text-xl font-bold text-gray-800">${item.title}</h4>${userRole === 'admin' ? `<button onclick="deleteData('informasi', '${item.id}')" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash text-sm"></i></button>` : ''}</div><p class="text-xs text-blue-600 mb-3 font-medium"><i class="far fa-calendar-alt mr-1"></i> ${formatDate(item.date)}</p><p class="text-gray-600 text-sm whitespace-pre-line">${item.content}</p></div>`);
+                if(index < 2) dashContainer.insertAdjacentHTML('beforeend', `<div class="border-l-2 border-blue-500 pl-4 py-1"><p class="text-xs text-gray-400 mb-1">${formatDate(item.date)}</p><h4 class="text-sm font-bold text-gray-800 line-clamp-1">${item.title}</h4><p class="text-xs text-gray-600 line-clamp-2 mt-1">${item.content}</p></div>`);
+            });
+        };
+
+        const renderAbsensiData = () => {
+            const container = document.getElementById('list-absensi'); const sorted = [...absensiData].sort((a,b) => new Date(b.date) - new Date(a.date));
+            container.innerHTML = ''; document.getElementById('dash-kegiatan').textContent = sorted.length;
+            if(sorted.length === 0) { container.innerHTML = `<div class="text-center py-10 bg-white rounded-2xl shadow-sm border border-gray-100 text-gray-500">Belum ada rekam jejak kegiatan</div>`; return; }
+            sorted.forEach(item => {
+                let hadirHtml = '', absenHtml = '', totalOrangHadir = 0; let nData = (item.hadir && item.hadir.length > 0 && typeof item.hadir[0] === 'string') ? klubList.map(k => ({club:k, jumlah:item.hadir.includes(k)?1:0})) : item.hadir||[];
+                nData.forEach(d => { if (d.jumlah > 0) { totalOrangHadir += d.jumlah; hadirHtml += `<div class="flex justify-between items-center py-2 border-b border-gray-200 last:border-0"><span class="text-sm text-gray-800 font-bold">${d.club}</span><span class="text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full shadow-sm">${d.jumlah} Anggota</span></div>`; } else { absenHtml += `<div class="flex justify-between items-center py-2 border-b border-gray-200 last:border-0"><span class="text-sm text-gray-400 line-through">${d.club}</span><span class="text-[10px] font-bold bg-red-50 text-red-500 px-2 py-1 rounded-md border border-red-100 uppercase tracking-wide">Tidak Hadir</span></div>`; } });
+                if(!hadirHtml) hadirHtml = '<div class="text-sm text-gray-500 italic py-3 text-center">Tidak ada yang hadir</div>'; if(!absenHtml) absenHtml = '<div class="text-sm text-emerald-500 font-medium py-3 text-center">Luar Biasa! Hadir Semua!</div>';
+                container.insertAdjacentHTML('beforeend', `<div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden"><div class="border-b border-gray-200 p-5 flex flex-col lg:flex-row lg:justify-between items-start lg:items-center bg-gradient-to-r from-gray-50 to-white"><div class="mb-4 lg:mb-0"><h4 class="text-xl font-black text-king-dark uppercase tracking-wide">${item.eventName}</h4><p class="text-sm text-gray-600 mt-1 font-medium"><i class="far fa-calendar-alt mr-2 text-king-gold"></i>${formatDate(item.date)}</p></div><div class="flex items-center gap-3 md:gap-5 w-full lg:w-auto bg-white p-3 rounded-xl shadow-sm border border-gray-100"><div class="flex-1 text-center border-r border-gray-200 pr-3 md:pr-5"><p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Total Orang</p><p class="text-xl font-black text-emerald-600">${totalOrangHadir} <i class="fas fa-users text-sm ml-1 text-emerald-300"></i></p></div><div class="flex-1 text-center border-r border-gray-200 pr-3 md:pr-5"><p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Total Club</p><p class="text-xl font-black text-blue-600">${item.totalHadir} <span class="text-sm font-medium text-gray-400">/ 13</span></p></div>${userRole === 'admin' ? `<button onclick="deleteData('absensi', '${item.id}')" class="text-gray-400 hover:text-red-600 transition-all bg-gray-50 hover:bg-red-50 p-3 rounded-lg flex-shrink-0"><i class="fas fa-trash"></i></button>` : ''}</div></div><div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6 bg-white"><div><h5 class="text-sm font-black text-emerald-600 mb-3 uppercase tracking-wider flex items-center bg-emerald-50 p-2 rounded-t-lg border-b border-emerald-100"><i class="fas fa-check-circle mr-2"></i> Club Hadir</h5><div class="px-2">${hadirHtml}</div></div><div><h5 class="text-sm font-black text-red-500 mb-3 uppercase tracking-wider flex items-center bg-red-50 p-2 rounded-t-lg border-b border-red-100"><i class="fas fa-times-circle mr-2"></i> Club Tidak Hadir</h5><div class="px-2">${absenHtml}</div></div></div></div>`);
+            });
+        };
+
+        const renderAnggotaData = () => {
+            const tbody = document.getElementById('table-anggota-body'); tbody.innerHTML = ''; const colSpan = userRole === 'admin' ? 5 : 4;
+            if(anggotaData.length === 0) { tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-10 text-gray-500">Belum ada data club yang tersimpan.</td></tr>`; return; }
+            anggotaData.forEach((item) => {
+                let waLink = '-'; if(item.nohp) { let fP = item.nohp.toString().startsWith('0') ? '62' + item.nohp.toString().substring(1) : item.nohp; waLink = `<a href="https://wa.me/${fP}" target="_blank" class="inline-flex items-center text-emerald-600 hover:text-emerald-700 font-medium hover:underline"><i class="fab fa-whatsapp mr-1 text-lg"></i> ${item.nohp}</a>`; }
+                tbody.insertAdjacentHTML('beforeend', `<tr class="hover:bg-gray-50 transition-colors"><td class="px-6 py-4 font-bold text-gray-800">${item.namaClub}</td><td class="px-6 py-4 text-sm font-medium text-gray-600"><span class="bg-gray-100 px-2 py-1 rounded border border-gray-200">${item.asalClub}</span></td><td class="px-6 py-4 text-sm font-bold text-king-dark">${item.ketua}</td><td class="px-6 py-4 text-sm">${waLink}</td>${userRole === 'admin' ? `<td class="px-6 py-4 text-center admin-only" style="display:table-cell;"><button onclick="deleteData('anggota', '${item.id}')" class="text-red-500 hover:text-red-700 p-2"><i class="fas fa-trash"></i></button></td>` : ''}</tr>`);
+            });
+        };
+
+        const renderDaruratData = () => {
+            const container = document.getElementById('list-darurat'); container.innerHTML = '';
+            if(daruratData.length === 0) { container.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500 bg-white rounded-2xl shadow-sm border border-gray-100">Belum ada kontak darurat.</div>`; return; }
+            daruratData.forEach(item => {
+                let fP = item.nohp.toString().startsWith('0') ? '62' + item.nohp.toString().substring(1) : item.nohp;
+                let iconMap = {'Mekanik':'fa-wrench', 'Humas K3W':'fa-users', 'Ambulans / RS':'fa-ambulance', 'Kepolisian':'fa-shield-halved', 'Lainnya':'fa-phone'};
+                let iconCat = iconMap[item.kategori] || 'fa-phone';
+                container.insertAdjacentHTML('beforeend', `<div class="bg-white rounded-2xl shadow-md border-l-4 border-red-500 p-5 relative overflow-hidden group"><div class="absolute top-0 right-0 p-3 opacity-10"><i class="fas ${iconCat} text-6xl"></i></div><div class="relative z-10"><div class="flex justify-between items-start"><span class="text-xs font-bold text-red-500 bg-red-50 px-2 py-1 rounded border border-red-100 mb-2 inline-block uppercase tracking-wide"><i class="fas ${iconCat} mr-1"></i> ${item.kategori}</span>${userRole === 'admin' ? `<button onclick="deleteData('darurat', '${item.id}')" class="text-gray-300 hover:text-red-500"><i class="fas fa-trash text-sm"></i></button>` : ''}</div><h4 class="text-xl font-black text-gray-800 mb-4 pr-6">${item.nama}</h4><div class="flex space-x-2"><a href="tel:${item.nohp}" class="flex-1 bg-gray-800 hover:bg-black text-white text-center py-2 rounded-lg font-bold text-sm transition-colors shadow-md"><i class="fas fa-phone-alt mr-1"></i> Panggil</a><a href="https://wa.me/${fP}" target="_blank" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white text-center py-2 rounded-lg font-bold text-sm transition-colors shadow-md"><i class="fab fa-whatsapp mr-1"></i> WhatsApp</a></div></div></div>`);
+            });
+        };
+
+        window.refreshData = (isManual = false) => {
+            if (isManual) { const btn = document.getElementById('btn-refresh'); if (btn) btn.firstElementChild.classList.add('fa-spin'); showToast('Menyegarkan data...', 'info'); }
+            let completedCount = 0; const checkCompletion = () => { completedCount++; if (completedCount === 5 && isManual) { const btn = document.getElementById('btn-refresh'); if (btn) btn.firstElementChild.classList.remove('fa-spin'); showToast('Data berhasil diperbarui', 'success'); } };
+            if (typeof google !== 'undefined' && google.script) {
+                google.script.run.withSuccessHandler((res) => { updateKas(res); checkCompletion(); }).withFailureHandler(err => { console.error(err); checkCompletion(); }).getKas();
+                google.script.run.withSuccessHandler((res) => { updateInfo(res); checkCompletion(); }).withFailureHandler(err => { console.error(err); checkCompletion(); }).getInformasi();
+                google.script.run.withSuccessHandler((res) => { updateAbsensi(res); checkCompletion(); }).withFailureHandler(err => { console.error(err); checkCompletion(); }).getAbsensi();
+                google.script.run.withSuccessHandler((res) => { updateAnggota(res); checkCompletion(); }).withFailureHandler(err => { console.error(err); checkCompletion(); }).getAnggota();
+                google.script.run.withSuccessHandler((res) => { updateDarurat(res); checkCompletion(); }).withFailureHandler(err => { console.error(err); checkCompletion(); }).getDarurat();
+            }
+        };
+
+        const initApp = () => {
+            if (typeof google === 'undefined' || typeof google.script === 'undefined') {
+                const mockDb = { kas: [], info: [], abs: [], ang: [], dar: [] };
+                window.google = { script: { run: { withSuccessHandler: function(cb) { const self = this; return {
+                    withFailureHandler: function() { return this; },
+                    getKas: function() { setTimeout(() => cb(mockDb.kas), 500); return self; }, getInformasi: function() { setTimeout(() => cb(mockDb.info), 500); return self; }, getAbsensi: function() { setTimeout(() => cb(mockDb.abs), 500); return self; }, getAnggota: function() { setTimeout(() => cb(mockDb.ang), 500); return self; }, getDarurat: function() { setTimeout(() => cb(mockDb.dar), 500); return self; },
+                    addKas: function(d) { mockDb.kas.push({...d, id: Date.now()}); setTimeout(() => cb(mockDb.kas), 500); return self; }, addInformasi: function(d) { mockDb.info.push({...d, id: Date.now()}); setTimeout(() => cb(mockDb.info), 500); return self; }, addAbsensi: function(d) { mockDb.abs.push({...d, id: Date.now()}); setTimeout(() => cb(mockDb.abs), 500); return self; }, addAnggota: function(d) { mockDb.ang.push({...d, id: Date.now()}); setTimeout(() => cb(mockDb.ang), 500); return self; }, addDarurat: function(d) { mockDb.dar.push({...d, id: Date.now()}); setTimeout(() => cb(mockDb.dar), 500); return self; },
+                    deleteKas: function(id) { mockDb.kas = mockDb.kas.filter(x => x.id != id); setTimeout(() => cb(mockDb.kas), 500); return self; }, deleteInformasi: function(id) { mockDb.info = mockDb.info.filter(x => x.id != id); setTimeout(() => cb(mockDb.info), 500); return self; }, deleteAbsensi: function(id) { mockDb.abs = mockDb.abs.filter(x => x.id != id); setTimeout(() => cb(mockDb.abs), 500); return self; }, deleteAnggota: function(id) { mockDb.ang = mockDb.ang.filter(x => x.id != id); setTimeout(() => cb(mockDb.ang), 500); return self; }, deleteDarurat: function(id) { mockDb.dar = mockDb.dar.filter(x => x.id != id); setTimeout(() => cb(mockDb.dar), 500); return self; }
+                }; } } } };
+            }
+            try {
+                refreshData(false);
+                setInterval(() => { if (userRole !== '') refreshData(false); }, 180000);
+            } catch (e) { console.error("Google Script Error:", e); }
+            setTimeout(() => { const loader = document.getElementById('loader'); if(loader){ loader.style.opacity = '0'; setTimeout(() => loader.remove(), 300); } }, 1000);
+        };
+
+        window.updateKas = (data) => { kasData = data; renderKasData(); };
+        window.updateInfo = (data) => { infoData = data; renderInfoData(); };
+        window.updateAbsensi = (data) => { absensiData = data; renderAbsensiData(); };
+        window.updateAnggota = (data) => { anggotaData = data; renderAnggotaData(); };
+        window.updateDarurat = (data) => { daruratData = data; renderDaruratData(); };
+
+    </script>
+</body>
+</html>
